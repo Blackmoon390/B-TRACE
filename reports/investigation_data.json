@@ -1,0 +1,26 @@
+{
+  "generated": "2026-12-04 17:46:59 UTC",
+  "rpc": "http://127.0.0.1:7545",
+  "chain_id": 1337,
+  "latest_block": 1,
+  "transactions": [
+    {
+      "hash": "0xfba66c7d5b24a10ee9832b2c3945aca0484d044ca7ac5401b7efe8886f99f389",
+      "from": "0x322eA169a072197fe5d6236B097950469361e86e",
+      "to": "0x1d109001c807437166b1084D010Efd06CEB14b34",
+      "value_wei": 50000000000000000000,
+      "value": "50",
+      "gas_used": 21000,
+      "gas_price_wei": 1107421875,
+      "fee": "0.000023255859375",
+      "block": 1,
+      "index": 0,
+      "timestamp": 1796406393,
+      "time": "2026-12-04 17:46:33 UTC",
+      "status": 1,
+      "confirmations": 1,
+      "contract_creation": false,
+      "provenance": "ON-CHAIN VERIFIED"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+tx_hash,block_number,timestamp_utc,sender,receiver,value_eth,value_wei,gas_used,gas_price_wei,fee_eth,status,confirmations,type,provenance
+0xfba66c7d5b24a10ee9832b2c3945aca0484d044ca7ac5401b7efe8886f99f389,1,2026-12-04 17:46:33 UTC,0x322eA169a072197fe5d6236B097950469361e86e,0x1d109001c807437166b1084D010Efd06CEB14b34,50,50000000000000000000,21000,1107421875,0.000023255859375,success,1,transfer,ON-CHAIN VERIFIED
