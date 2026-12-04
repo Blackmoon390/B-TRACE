@@ -20,6 +20,18 @@
       .replace(/'/g, "&#39;");
   }
 
+  function safeHttpUrl(raw) {
+    try {
+      const parsed = new URL(String(raw || "").trim());
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        return parsed.href;
+      }
+    } catch (_e) {
+      return null;
+    }
+    return null;
+  }
+
   function announce(message) {
     const region = el("live-status");
     if (region) {
@@ -461,7 +473,7 @@
     marker.setAttribute("orient", "auto-start-reverse");
     const arrowPath = document.createElementNS(ns, "path");
     arrowPath.setAttribute("d", "M 0 1 L 10 5 L 0 9 z");
-    arrowPath.setAttribute("fill", "#8bb8ff");
+    arrowPath.setAttribute("class", "svg-arrow-head");
     marker.appendChild(arrowPath);
     defs.appendChild(marker);
     svg.appendChild(defs);
@@ -493,8 +505,7 @@
       line.setAttribute("y1", y1.toFixed(1));
       line.setAttribute("x2", x2.toFixed(1));
       line.setAttribute("y2", y2.toFixed(1));
-      line.setAttribute("stroke", "#8bb8ff");
-      line.setAttribute("stroke-width", "2.2");
+      line.setAttribute("class", "svg-edge-line");
       line.setAttribute("marker-end", "url(#arrow-head)");
       const title = document.createElementNS(ns, "title");
       title.textContent = edge.from_label + " -> " + edge.to_label + ": " + fmtEth(edge.weight, 4) + " ETH (" + edge.tx_count + " tx)";
@@ -505,9 +516,7 @@
       label.setAttribute("x", ((x1 + x2) / 2).toFixed(1));
       label.setAttribute("y", (((y1 + y2) / 2) - 6).toFixed(1));
       label.setAttribute("text-anchor", "middle");
-      label.setAttribute("fill", "#ffd670");
-      label.setAttribute("font-size", "11");
-      label.setAttribute("font-weight", "700");
+      label.setAttribute("class", "svg-edge-label");
       label.textContent = fmtEth(edge.weight, 2) + " ETH";
       svg.appendChild(label);
     });
@@ -519,9 +528,7 @@
       circle.setAttribute("cx", p.x.toFixed(1));
       circle.setAttribute("cy", p.y.toFixed(1));
       circle.setAttribute("r", "22");
-      circle.setAttribute("fill", "#1f4e79");
-      circle.setAttribute("stroke", "#4ea8ff");
-      circle.setAttribute("stroke-width", "2.5");
+      circle.setAttribute("class", "svg-node-circle");
       const title = document.createElementNS(ns, "title");
       title.textContent = node.label + " (" + node.address + ") | Activity: " + node.activity;
       group.appendChild(title);
@@ -531,9 +538,7 @@
       text.setAttribute("x", p.x.toFixed(1));
       text.setAttribute("y", (p.y + 4).toFixed(1));
       text.setAttribute("text-anchor", "middle");
-      text.setAttribute("fill", "#ffffff");
-      text.setAttribute("font-size", "11");
-      text.setAttribute("font-weight", "700");
+      text.setAttribute("class", "svg-node-text");
       text.textContent = node.label;
       group.appendChild(text);
       svg.appendChild(group);
@@ -583,7 +588,9 @@
               "</tr>"
           )
           .join("");
-        matrixRoot.innerHTML = "<h4>Adjacency Matrix (ETH)</h4><table><thead>" + header + "</thead><tbody>" + rows + "</tbody></table>";
+        matrixRoot.innerHTML =
+          "<h4>Adjacency Matrix (ETH)</h4><table><caption class='sr-only'>Wallet-to-wallet ETH adjacency matrix</caption><thead>" +
+          header + "</thead><tbody>" + rows + "</tbody></table>";
       } else {
         matrixRoot.innerHTML = "";
       }
@@ -728,7 +735,12 @@
               : "badge-warn";
           const meta = [r.organization, r.project, r.label].filter(Boolean).join(" / ") || "-";
           const urls = (r.evidence_urls || [])
-            .map((u) => "<a href='" + escapeHtml(u) + "' target='_blank' rel='noopener noreferrer'>" + escapeHtml(u) + "</a>")
+            .map((u) => {
+              const safe = safeHttpUrl(u);
+              return safe
+                ? "<a href='" + escapeHtml(safe) + "' target='_blank' rel='noopener noreferrer'>" + escapeHtml(safe) + "</a>"
+                : "<span class='muted'>" + escapeHtml(u) + " (blocked URL)</span>";
+            })
             .join("<br>") || "-";
           return (
             "<tr>" +
@@ -882,6 +894,25 @@
             "</tr>"
         )
         .join("");
+      const auditBody = el("security-audit-body");
+      if (auditBody) {
+        const events = data.audit_events || [];
+        if (!events.length) {
+          auditBody.innerHTML = "<tr><td colspan='4' class='muted'>No security or mutation events recorded in this session yet.</td></tr>";
+        } else {
+          auditBody.innerHTML = events
+            .map(
+              (ev) =>
+                "<tr>" +
+                "<td class='mono'>" + escapeHtml(ev.timestamp_utc) + "</td>" +
+                "<td class='mono'>" + escapeHtml(ev.event_type) + "</td>" +
+                "<td><span class='badge " + (ev.outcome === "OK" ? "badge-onchain" : "badge-err") + "'>" + escapeHtml(ev.outcome) + "</span></td>" +
+                "<td class='mono'>" + escapeHtml(ev.detail) + "</td>" +
+                "</tr>"
+            )
+            .join("");
+        }
+      }
       announce("Security posture audit completed.");
     } catch (err) {
       showAlert(err.message, "err");

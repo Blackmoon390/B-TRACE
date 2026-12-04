@@ -9,7 +9,7 @@ from blockchain import short_addr
 from security import SecurityParameters, SecurityValidationError
 from storage import Storage
 from wallet_identity import WalletIdentityRegistry
-from web_ui import AppContext, _create_handler, create_web_server
+from web_ui import AppContext, TransactionArchaeologyHandler, create_web_server
 
 ACCT0 = "0x1000000000000000000000000000000000000001"
 ACCT1 = "0x2000000000000000000000000000000000000002"
@@ -189,7 +189,9 @@ class _FakeSocket:
 
 
 class _FakeServer:
-    server_address = ("127.0.0.1", 8050)
+    def __init__(self, ctx):
+        self.server_address = ("127.0.0.1", 8050)
+        self.ctx = ctx
 
 
 class WebUITests(unittest.TestCase):
@@ -206,7 +208,7 @@ class WebUITests(unittest.TestCase):
             reports_dir=reports_dir,
             storage_dir=str(base / "data"),
         )
-        self.handler_cls = _create_handler(self.ctx)
+        self.fake_server = _FakeServer(self.ctx)
 
     def tearDown(self):
         self.temp_dir.cleanup()
@@ -227,7 +229,7 @@ class WebUITests(unittest.TestCase):
         raw_req = (head + "\r\n").encode("utf-8") + raw_body
 
         sock = _FakeSocket(raw_req)
-        self.handler_cls(sock, ("127.0.0.1", 55000), _FakeServer())
+        TransactionArchaeologyHandler(sock, ("127.0.0.1", 55000), self.fake_server)
         raw_resp = sock.wbuf.getvalue()
         header_blob, _, body_bytes = raw_resp.partition(b"\r\n\r\n")
         status_line, _, header_lines = header_blob.partition(b"\r\n")

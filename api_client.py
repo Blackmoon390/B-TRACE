@@ -35,7 +35,12 @@ class JsonAPIClient:
         self.timeout = timeout
 
     def get_json(self, path: str = "", params: Optional[Dict[str, Any]] = None) -> Any:
-        url = urljoin(self.base_url, path.lstrip("/"))
+        cleaned_path = path.lstrip("/")
+        if "://" in cleaned_path or cleaned_path.startswith("//"):
+            raise APIError("Relative API path must not contain a URL scheme or host override.")
+        url = urljoin(self.base_url, cleaned_path)
+        if not url.startswith(self.base_url):
+            raise APIError("Resolved API URL escaped configured base URL.")
         try:
             response = self.session.get(
                 url, params=params, headers=self.headers, timeout=self.timeout

@@ -16,6 +16,11 @@
   --inferred-bg: #2a214a;
   --inferred-text: #cdb8ff;
   --focus-ring: #ffcf56;
+  --svg-edge: #8bb8ff;
+  --svg-label: #ffd670;
+  --svg-node-fill: #1f4e79;
+  --svg-node-stroke: #4ea8ff;
+  --svg-node-text: #ffffff;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
 }
@@ -38,6 +43,11 @@
   --inferred-bg: #eae2ff;
   --inferred-text: #3c2185;
   --focus-ring: #003e9c;
+  --svg-edge: #1d4ed8;
+  --svg-label: #0b3d91;
+  --svg-node-fill: #1e40af;
+  --svg-node-stroke: #0b5ed7;
+  --svg-node-text: #ffffff;
 }
 
 *,
@@ -526,6 +536,33 @@ code,
   width: 100%;
   max-width: 560px;
   height: auto;
+}
+
+.svg-edge-line {
+  stroke: var(--svg-edge);
+  stroke-width: 2.2;
+}
+
+.svg-arrow-head {
+  fill: var(--svg-edge);
+}
+
+.svg-edge-label {
+  fill: var(--svg-label);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.svg-node-circle {
+  fill: var(--svg-node-fill);
+  stroke: var(--svg-node-stroke);
+  stroke-width: 2.5;
+}
+
+.svg-node-text {
+  fill: var(--svg-node-text);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .flow-tree {

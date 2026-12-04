@@ -15,8 +15,12 @@ from urllib.parse import urlparse
 WEI_PER_ETH = Decimal(10) ** 18
 
 LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
+ALLOWED_REPORT_EXTENSIONS = (".txt", ".csv", ".json", ".png")
 _SAFE_FILENAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
-_TOKEN_REDACT_RE = re.compile(r"(Bearer\s+)[A-Za-z0-9._\-]+", re.IGNORECASE)
+_TOKEN_REDACT_RE = re.compile(
+    r"((?:Bearer|token|private_key|secret)\s*[:= ]\s*)[A-Za-z0-9._\-+/]+",
+    re.IGNORECASE,
+)
 
 
 class SecurityValidationError(ValueError):
@@ -123,11 +127,16 @@ def validate_eth_amount(
 
 
 def safe_report_filename(filename: str) -> str:
-    """Validate a report filename with no directory traversal or path separators."""
+    """Validate a report filename against traversal and an explicit extension allowlist."""
     if not isinstance(filename, str) or not _SAFE_FILENAME_RE.match(filename):
         raise SecurityValidationError("Invalid report filename.")
     if ".." in filename or "/" in filename or "\\" in filename:
         raise SecurityValidationError("Path traversal is not permitted in report filenames.")
+    lower = filename.lower()
+    if not any(lower.endswith(ext) for ext in ALLOWED_REPORT_EXTENSIONS):
+        raise SecurityValidationError(
+            "Unsupported report file type. Allowed: %s" % ", ".join(ALLOWED_REPORT_EXTENSIONS)
+        )
     return filename
 
 
@@ -158,6 +167,7 @@ def build_security_headers(is_api: bool = False) -> Dict[str, str]:
         "Cross-Origin-Opener-Policy": "same-origin",
         "Cross-Origin-Resource-Policy": "same-origin",
         "Permissions-Policy": "geolocation=(), microphone=(), camera=()",
+        "X-Permitted-Cross-Domain-Policies": "none",
         "Cache-Control": "no-store" if is_api else "no-cache",
     }
     return headers
@@ -192,8 +202,13 @@ def validate_same_origin(
     referer_header: Optional[str],
     bound_host: str,
     bound_port: int,
+    sec_fetch_site: Optional[str] = None,
 ) -> bool:
-    """Verify Origin or Referer matches our loopback server for state-changing requests."""
+    """Verify Origin/Referer/Sec-Fetch-Site match our loopback server for mutations."""
+    if sec_fetch_site:
+        site = sec_fetch_site.strip().lower()
+        if site not in ("same-origin", "none"):
+            return False
     candidate = origin_header or referer_header
     if not candidate:
         return True
@@ -205,6 +220,28 @@ def validate_same_origin(
     if bound_port and parsed.port is not None and parsed.port != bound_port:
         return False
     return True
+
+
+class SecurityAuditLog:
+    """Thread-safe bounded in-memory audit log for security and mutation events."""
+
+    def __init__(self, max_events: int = 100) -> None:
+        self._events: Deque[Dict[str, str]] = deque(maxlen=max(10, int(max_events)))
+        self._lock = threading.Lock()
+
+    def record(self, event_type: str, outcome: str, detail: str) -> None:
+        entry = {
+            "timestamp_utc": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
+            "event_type": str(event_type),
+            "outcome": str(outcome),
+            "detail": redact_sensitive_text(str(detail))[:240],
+        }
+        with self._lock:
+            self._events.appendleft(entry)
+
+    def recent(self, limit: int = 25) -> List[Dict[str, str]]:
+        with self._lock:
+            return list(self._events)[: max(1, int(limit))]
 
 
 class CSRFTokenManager:

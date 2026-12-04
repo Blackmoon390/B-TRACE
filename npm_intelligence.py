@@ -134,4 +134,7 @@ class NpmRegistryIntelligence:
         name = package_name.strip()
         if name.startswith("/") or name.endswith("/") or name.count("/") > 1:
             raise ValueError("Enter a valid npm package name.")
+        segments = name.split("/")
+        if any(seg in (".", "..") or any(ch.isspace() for ch in seg) for seg in segments):
+            raise ValueError("Enter a valid npm package name.")
         return name

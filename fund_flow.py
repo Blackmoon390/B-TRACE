@@ -103,7 +103,6 @@ def _print_node(conn, node, direction, depth, stats):
         t, child = e["tx"], e["child"]
         stats["hops"] += 1
         stats["hashes"].add(t["hash"])
-        pass
         print(indent + "|")
         print(indent + "| %s ETH   [%s]" % (fmt_eth(t["value"]), PROV_ONCHAIN))
         print(indent + "| tx %s" % t["hash"])

@@ -1,8 +1,12 @@
 from decimal import Decimal
 import unittest
 
+from api_client import APIError, JsonAPIClient
+from github_intelligence import GitHubIntelligence
+from npm_intelligence import NpmRegistryIntelligence
 from security import (
     CSRFTokenManager,
+    SecurityAuditLog,
     SecurityParameters,
     SecurityValidationError,
     SlidingWindowRateLimiter,
@@ -67,6 +71,10 @@ class SecurityTests(unittest.TestCase):
             safe_report_filename("../secret.txt")
         with self.assertRaises(SecurityValidationError):
             safe_report_filename("sub/file.txt")
+        with self.assertRaises(SecurityValidationError):
+            safe_report_filename("payload.html")
+        with self.assertRaises(SecurityValidationError):
+            safe_report_filename("diagram.svg")
 
     def test_host_origin_csrf_and_rate_limiter(self):
         self.assertTrue(validate_host_header("127.0.0.1:8050", "127.0.0.1", 8050))
@@ -74,6 +82,15 @@ class SecurityTests(unittest.TestCase):
         self.assertFalse(validate_host_header("evil.example.com:8050", "127.0.0.1", 8050))
         self.assertTrue(validate_same_origin("http://127.0.0.1:8050", None, "127.0.0.1", 8050))
         self.assertFalse(validate_same_origin("https://attacker.example", None, "127.0.0.1", 8050))
+        self.assertFalse(
+            validate_same_origin(
+                "http://127.0.0.1:8050",
+                None,
+                "127.0.0.1",
+                8050,
+                sec_fetch_site="cross-site",
+            )
+        )
 
         csrf = CSRFTokenManager("secret-token")
         self.assertTrue(csrf.verify("secret-token"))
@@ -99,6 +116,27 @@ class SecurityTests(unittest.TestCase):
         checks = evaluate_security_posture(SecurityParameters(), "http://127.0.0.1:7545")
         self.assertEqual(len(checks), 8)
         self.assertTrue(all(item["status"] == "PASS" for item in checks))
+
+    def test_api_ssrf_and_traversal_protections_and_audit_log(self):
+        client = JsonAPIClient("https://api.github.com")
+        with self.assertRaises(APIError):
+            client.get_json("https://evil.example.com/leak")
+        with self.assertRaises(APIError):
+            client.get_json("../escape")
+
+        gh = GitHubIntelligence()
+        with self.assertRaises(ValueError):
+            gh._split_repository("../owner")
+        npm = NpmRegistryIntelligence()
+        with self.assertRaises(ValueError):
+            npm._validate_package_name("@scope/..")
+
+        audit = SecurityAuditLog(max_events=10)
+        audit.record("csrf_check", "BLOCKED", "Authorization: Bearer secret_abc")
+        recent = audit.recent()
+        self.assertEqual(len(recent), 1)
+        self.assertIn("[REDACTED]", recent[0]["detail"])
+        self.assertNotIn("secret_abc", recent[0]["detail"])
 
 
 if __name__ == "__main__":

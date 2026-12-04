@@ -166,4 +166,6 @@ class GitHubIntelligence:
         parts = full_name.strip().split("/")
         if len(parts) != 2 or not all(parts):
             raise ValueError("Repository must be written as owner/name.")
+        if any(part in (".", "..") or any(ch.isspace() for ch in part) for part in parts):
+            raise ValueError("Repository owner and name cannot contain '.', '..' or whitespace.")
         return parts
