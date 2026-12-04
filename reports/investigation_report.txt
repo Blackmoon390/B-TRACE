@@ -1,9 +1,9 @@
 ====================================================================================================
 TRANSACTION ARCHAEOLOGY - INVESTIGATION REPORT
 ====================================================================================================
-Generated : 2026-12-04 17:46:59 UTC
+Generated : 2026-12-04 11:54:09 UTC
 Source    : live Ganache node at http://127.0.0.1:7545 (no mock data)
-Chain ID  : 1337 | Network ID: 5777 | Latest block: 1
+Chain ID  : 1337 | Network ID: 5777 | Latest block: 2
 Client    : Ganache/v7.7.3/EthereumJS TestRPC/v7.7.3/ethereum-js
 
 1. PROVENANCE CLASSIFICATION
@@ -16,59 +16,70 @@ Client    : Ganache/v7.7.3/EthereumJS TestRPC/v7.7.3/ethereum-js
 
 2. FINANCIAL SUMMARY [ON-CHAIN VERIFIED]
 ----------------------------------------------------------------------------------------------------
-  Total transactions        : 1 (0 failed)
-  Successful ETH transfers  : 1
-  Total ETH transferred     : 50.000000 ETH
+  Total transactions        : 2 (0 failed)
+  Successful ETH transfers  : 2
+  Total ETH transferred     : 100.000000 ETH
   Average transfer value    : 50.000000 ETH
-  Total gas fees            : 0.00002326 ETH
+  Total gas fees            : 0.00004362 ETH
   Largest transaction       : 50.000000 ETH
-      tx   0xfba66c7d5b24a10ee9832b2c3945aca0484d044ca7ac5401b7efe8886f99f389
-      from 0x322eA169a072197fe5d6236B097950469361e86e
-      to   0x1d109001c807437166b1084D010Efd06CEB14b34
+      tx   0x6f88a86536d126f40a0164499ab4b428c3d51031ad8e2a749768ae7bc65d6ac6
+      from 0x31229c2f15FA1A2F2466Ff0f605fc2C53Ccb7805
+      to   0xA41fa0f6f25249D4B1fF7ac637fa8ECf4D1A72C0
 
 3. WALLET SUMMARY [ON-CHAIN VERIFIED]
 ----------------------------------------------------------------------------------------------------
-  Acct#0 0x322eA169a072197fe5d6236B097950469361e86e
-      Balance 49.999977 ETH | In 0 tx (0.000000 ETH) | Out 1 tx (50.000000 ETH)
-  Acct#1 0x1d109001c807437166b1084D010Efd06CEB14b34
-      Balance 150.000000 ETH | In 1 tx (50.000000 ETH) | Out 0 tx (0.000000 ETH)
-  Acct#2 0x01607A6faaD7fF9345A48b288ee40e265DEC6d1D
+  Acct#0 0xA41fa0f6f25249D4B1fF7ac637fa8ECf4D1A72C0
+      Balance 99.999980 ETH | In 1 tx (50.000000 ETH) | Out 1 tx (50.000000 ETH)
+  Acct#1 0x7885129B13a7885dFe579bB8B2d8A9577C21e925
       Balance 100.000000 ETH | In 0 tx (0.000000 ETH) | Out 0 tx (0.000000 ETH)
-  Acct#3 0x102e57D0321EeA517F6484e7c2f0b607B4F710FF
+  Acct#2 0xB9302ef151995D478d56b886cBE3428E119244cD
       Balance 100.000000 ETH | In 0 tx (0.000000 ETH) | Out 0 tx (0.000000 ETH)
-  Acct#4 0x3720Aa69e47aFDA715982eDF9DD13E6d100227FF
+  Acct#3 0x2007bbC66ee4F6b322889370d7f4fb72A0F55e3A
       Balance 100.000000 ETH | In 0 tx (0.000000 ETH) | Out 0 tx (0.000000 ETH)
-  Acct#5 0x58ABb3baeefA0C1c3b5B7dD6Afc09d2aa1eB1A49
+  Acct#4 0x31229c2f15FA1A2F2466Ff0f605fc2C53Ccb7805
+      Balance 99.999977 ETH | In 1 tx (50.000000 ETH) | Out 1 tx (50.000000 ETH)
+  Acct#5 0xE2b203b2caa2c6f4A064e619aAF415D5EFCa754f
       Balance 100.000000 ETH | In 0 tx (0.000000 ETH) | Out 0 tx (0.000000 ETH)
-  Acct#6 0xda1392A1232e801B9Aac6549445817938aE766B2
+  Acct#6 0xC2a94Ca9F280Ef04b3f710C85Da96344b79A2384
       Balance 100.000000 ETH | In 0 tx (0.000000 ETH) | Out 0 tx (0.000000 ETH)
-  Acct#7 0x51908e389D3E1A59a2b2b84dEE0E46D9cD8B4344
+  Acct#7 0xF66aaE627fAf0c723392D87B3A7DFB74587728b6
       Balance 100.000000 ETH | In 0 tx (0.000000 ETH) | Out 0 tx (0.000000 ETH)
-  Acct#8 0x31B6A2e29351480Fdce93432061F73D7765451AC
+  Acct#8 0x3Db4de251657D6Cc5dCECEDf747EDc02a13E5451
       Balance 100.000000 ETH | In 0 tx (0.000000 ETH) | Out 0 tx (0.000000 ETH)
-  Acct#9 0x52a1E02206f91529CF0aA7917832e6307b9f647D
+  Acct#9 0xF53bCB4c77E11BdA81448522185B603e068E88a9
       Balance 100.000000 ETH | In 0 tx (0.000000 ETH) | Out 0 tx (0.000000 ETH)
 
 4. FINANCIAL FLOW SUMMARY (wallet -> wallet) [ON-CHAIN VERIFIED]
 ----------------------------------------------------------------------------------------------------
-  Acct#0 -> Acct#1 : 50.000000 ETH in 1 tx
-      tx 0xfba66c7d5b24a10ee9832b2c3945aca0484d044ca7ac5401b7efe8886f99f389
+  Acct#0 -> Acct#4 : 50.000000 ETH in 1 tx
+      tx 0x708d9d1f5a1767880cb73fe7f09bf69616de74c59bf2b67b109f01a61a73fb2a
+  Acct#4 -> Acct#0 : 50.000000 ETH in 1 tx
+      tx 0x6f88a86536d126f40a0164499ab4b428c3d51031ad8e2a749768ae7bc65d6ac6
 
 5. GRAPH METRICS [INFERRED]
 ----------------------------------------------------------------------------------------------------
-  Most active wallet     : Acct#0  0x322eA169a072197fe5d6236B097950469361e86e (1 tx)
-  Highest incoming value : Acct#1  0x1d109001c807437166b1084D010Efd06CEB14b34 (50.000000 ETH)
-  Highest outgoing value : Acct#0  0x322eA169a072197fe5d6236B097950469361e86e (50.000000 ETH)
-  Largest path           : Acct#0 -> Acct#1  (50.000000 ETH total)
+  Most active wallet     : Acct#0  0xA41fa0f6f25249D4B1fF7ac637fa8ECf4D1A72C0 (2 tx)
+  Highest incoming value : Acct#0  0xA41fa0f6f25249D4B1fF7ac637fa8ECf4D1A72C0 (50.000000 ETH)
+  Highest outgoing value : Acct#0  0xA41fa0f6f25249D4B1fF7ac637fa8ECf4D1A72C0 (50.000000 ETH)
+  Largest path           : Acct#0 -> Acct#4  (50.000000 ETH total)
 
 6. MULTI-HOP FUND FLOW CHAINS (time-ordered; each hop ON-CHAIN VERIFIED, chaining INFERRED)
 ----------------------------------------------------------------------------------------------------
-  No multi-hop chains found.
+  Chain 1 (2 hops)
+    0x31229c2f15FA1A2F2466Ff0f605fc2C53Ccb7805
+      | 50.000000 ETH  tx 0x6f88a86536d126f40a0164499ab4b428c3d51031ad8e2a749768ae7bc65d6ac6 (block 1)
+      v
+    0xA41fa0f6f25249D4B1fF7ac637fa8ECf4D1A72C0
+      | 50.000000 ETH  tx 0x708d9d1f5a1767880cb73fe7f09bf69616de74c59bf2b67b109f01a61a73fb2a (block 2)
+      v
+    0x31229c2f15FA1A2F2466Ff0f605fc2C53Ccb7805
 
 7. TRANSACTION LEDGER [ON-CHAIN VERIFIED]
 ----------------------------------------------------------------------------------------------------
-  #1 0xfba66c7d5b24a10ee9832b2c3945aca0484d044ca7ac5401b7efe8886f99f389
-      0x322eA169a072197fe5d6236B097950469361e86e -> 0x1d109001c807437166b1084D010Efd06CEB14b34 | 50.000000 ETH | gas 21000 | block 1 | 2026-12-04 17:46:33 UTC | success
+  #1 0x6f88a86536d126f40a0164499ab4b428c3d51031ad8e2a749768ae7bc65d6ac6
+      0x31229c2f15FA1A2F2466Ff0f605fc2C53Ccb7805 -> 0xA41fa0f6f25249D4B1fF7ac637fa8ECf4D1A72C0 | 50.000000 ETH | gas 21000 | block 1 | 2026-12-04 11:43:18 UTC | success
+  #2 0x708d9d1f5a1767880cb73fe7f09bf69616de74c59bf2b67b109f01a61a73fb2a
+      0xA41fa0f6f25249D4B1fF7ac637fa8ECf4D1A72C0 -> 0x31229c2f15FA1A2F2466Ff0f605fc2C53Ccb7805 | 50.000000 ETH | gas 21000 | block 2 | 2026-12-04 11:54:01 UTC | success
 
 Limitations: ETH is fungible; chained flows are inferences. Ganache is a local test chain.
 ====================================================================================================

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transaction Archaeology — Blockchain Explorer &amp; Intelligence</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div id="live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="brand-mark" aria-hidden="true">TA</div>
+      <div>
+        <h1>Transaction Archaeology</h1>
+        <p class="subtitle">Local Ganache Blockchain Explorer, Fund Flow Analyzer &amp; Intelligence Workbench</p>
+      </div>
+    </div>
+    <div class="header-controls">
+      <span id="connection-pill" class="status-pill status-neutral" role="status">
+        <span aria-hidden="true">●</span> Checking node…
+      </span>
+      <button id="theme-toggle" type="button" class="btn btn-secondary" aria-pressed="true">
+        Switch to Light Theme
+      </button>
+    </div>
+  </header>
+
+  <nav class="tab-nav" aria-label="Primary Workspace Sections">
+    <div class="tablist" role="tablist" aria-label="Transaction Archaeology Views">
+      <button type="button" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview" tabindex="0">Overview</button>
+      <button type="button" role="tab" id="tab-wallets" aria-selected="false" aria-controls="panel-wallets" tabindex="-1">Wallets &amp; Transfer</button>
+      <button type="button" role="tab" id="tab-transactions" aria-selected="false" aria-controls="panel-transactions" tabindex="-1">Transactions</button>
+      <button type="button" role="tab" id="tab-flow" aria-selected="false" aria-controls="panel-flow" tabindex="-1">Fund Flow</button>
+      <button type="button" role="tab" id="tab-graph" aria-selected="false" aria-controls="panel-graph" tabindex="-1">Relationship Graph</button>
+      <button type="button" role="tab" id="tab-analytics" aria-selected="false" aria-controls="panel-analytics" tabindex="-1">Analytics</button>
+      <button type="button" role="tab" id="tab-reports" aria-selected="false" aria-controls="panel-reports" tabindex="-1">Reports</button>
+      <button type="button" role="tab" id="tab-identities" aria-selected="false" aria-controls="panel-identities" tabindex="-1">Identity Registry</button>
+      <button type="button" role="tab" id="tab-intel" aria-selected="false" aria-controls="panel-intel" tabindex="-1">GitHub &amp; npm</button>
+      <button type="button" role="tab" id="tab-security" aria-selected="false" aria-controls="panel-security" tabindex="-1">Security &amp; Quality</button>
+    </div>
+  </nav>
+
+  <main id="main-content" class="main-shell" tabindex="-1">
+    <div id="global-alert" class="alert-banner hidden" role="alert"></div>
+
+    <!-- OVERVIEW -->
+    <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Blockchain Connection Status</h2>
+          <p class="panel-desc">Live Ganache JSON-RPC diagnostics and provenance model.</p>
+        </div>
+        <div class="button-row">
+          <button type="button" id="btn-refresh-status" class="btn btn-primary">Refresh Status</button>
+          <button type="button" id="btn-reconnect-node" class="btn btn-secondary">Reconnect &amp; Clear Cache</button>
+        </div>
+      </div>
+
+      <div id="overview-kpis" class="kpi-grid" aria-label="Node Summary Metrics"></div>
+
+      <div class="card">
+        <h3>Provenance Classification</h3>
+        <ul class="provenance-list">
+          <li><span class="badge badge-onchain">✓ ON-CHAIN VERIFIED</span> Observed directly in a confirmed Ganache block or receipt.</li>
+          <li><span class="badge badge-source">◈ SOURCE VERIFIED</span> Confirmed by an independent external trusted source or documented evidence URL.</li>
+          <li><span class="badge badge-inferred">≈ INFERRED</span> Derived from transfer ordering or graph patterns; ETH is fungible, so chaining is not proof of ownership or intent.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Ganache Accounts Overview</h3>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">Connected Ganache accounts and live ETH balances</caption>
+            <thead>
+              <tr>
+                <th scope="col">Label</th>
+                <th scope="col">Address</th>
+                <th scope="col">Balance (ETH)</th>
+              </tr>
+            </thead>
+            <tbody id="overview-accounts-body">
+              <tr><td colspan="3" class="muted">Loading node status…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- WALLETS & TRANSFER -->
+    <section id="panel-wallets" role="tabpanel" aria-labelledby="tab-wallets" class="panel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Wallet Explorer &amp; ETH Transfer</h2>
+          <p class="panel-desc">Inspect per-wallet activity and submit guarded transfers between unlocked Ganache accounts.</p>
+        </div>
+        <button type="button" id="btn-refresh-wallets" class="btn btn-secondary">Refresh Wallets</button>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <h3>Transfer ETH <span class="badge badge-onchain">✓ ON-CHAIN VERIFIED</span></h3>
+          <form id="transfer-form" class="form-stack">
+            <div class="field">
+              <label for="tx-from">Sender Account (unlocked Ganache index or address)</label>
+              <input id="tx-from" name="from" type="text" required placeholder="0 or 0x..." aria-describedby="tx-from-help">
+              <small id="tx-from-help" class="field-help">Enter an account index (e.g. 0) or full checksummed address.</small>
+            </div>
+            <div class="field">
+              <label for="tx-to">Receiver Account (index or address)</label>
+              <input id="tx-to" name="to" type="text" required placeholder="1 or 0x...">
+            </div>
+            <div class="field">
+              <label for="tx-amount">Amount (ETH)</label>
+              <input id="tx-amount" name="amount" type="text" inputmode="decimal" required placeholder="1.5" aria-describedby="tx-amount-help">
+              <small id="tx-amount-help" class="field-help">Up to 18 decimals; enforced against balance + gas reserve and single-tx cap.</small>
+            </div>
+            <div class="checkbox-field">
+              <input id="tx-confirm" name="confirm" type="checkbox" required>
+              <label for="tx-confirm">I confirm this transfer on the local Ganache test chain.</label>
+            </div>
+            <button type="submit" class="btn btn-primary">Send ETH</button>
+          </form>
+          <div id="transfer-result" class="result-box hidden" aria-live="polite"></div>
+        </div>
+
+        <div class="card">
+          <h3>Wallet Balances &amp; Activity</h3>
+          <div class="table-wrap">
+            <table>
+              <caption class="sr-only">Wallet balances, transfer counts, and gas fees</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Label</th>
+                  <th scope="col">Address</th>
+                  <th scope="col">Balance</th>
+                  <th scope="col">In (tx / ETH)</th>
+                  <th scope="col">Out (tx / ETH)</th>
+                  <th scope="col">Fees Paid</th>
+                </tr>
+              </thead>
+              <tbody id="wallets-table-body">
+                <tr><td colspan="6" class="muted">Select tab or click Refresh Wallets.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRANSACTIONS -->
+    <section id="panel-transactions" role="tabpanel" aria-labelledby="tab-transactions" class="panel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Transaction History</h2>
+          <p class="panel-desc">Full block scan from genesis with incremental block caching.</p>
+        </div>
+      </div>
+
+      <form id="tx-filter-form" class="card filter-bar">
+        <div class="field">
+          <label for="tx-filter-wallet">Filter by Wallet (optional)</label>
+          <input id="tx-filter-wallet" type="text" placeholder="Acct index (e.g. 0) or 0x...">
+        </div>
+        <div class="field">
+          <label for="tx-filter-status">Status</label>
+          <select id="tx-filter-status">
+            <option value="all">All transactions</option>
+            <option value="success">Confirmed success</option>
+            <option value="failed">Failed / reverted</option>
+          </select>
+        </div>
+        <div class="button-row align-end">
+          <button type="submit" class="btn btn-primary">Apply Filter</button>
+          <button type="button" id="btn-tx-force-refresh" class="btn btn-secondary">Force Rescan</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <div id="tx-meta" class="muted meta-line"></div>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">On-chain transaction ledger</caption>
+            <thead>
+              <tr>
+                <th scope="col">Block / Idx</th>
+                <th scope="col">Hash</th>
+                <th scope="col">From</th>
+                <th scope="col">To</th>
+                <th scope="col">ETH</th>
+                <th scope="col">Fee (ETH)</th>
+                <th scope="col">Status</th>
+                <th scope="col">Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="tx-table-body">
+              <tr><td colspan="8" class="muted">No data loaded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FUND FLOW -->
+    <section id="panel-flow" role="tabpanel" aria-labelledby="tab-flow" class="panel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Fund Flow Investigation</h2>
+          <p class="panel-desc">Time-ordered forward/backward traces and simple paths between wallets.</p>
+        </div>
+      </div>
+
+      <form id="flow-form" class="card filter-bar">
+        <div class="field">
+          <label for="flow-mode">Investigation Mode</label>
+          <select id="flow-mode">
+            <option value="forward">Trace forward (outgoing)</option>
+            <option value="backward">Trace backward (incoming)</option>
+            <option value="paths">Find paths between two wallets</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="flow-start">Start / Source Wallet</label>
+          <input id="flow-start" type="text" required placeholder="0 or 0x...">
+        </div>
+        <div class="field" id="flow-dst-wrap" hidden>
+          <label for="flow-dst">Destination Wallet</label>
+          <input id="flow-dst" type="text" placeholder="3 or 0x...">
+        </div>
+        <div class="field">
+          <label for="flow-depth">Max Hops (1–10)</label>
+          <input id="flow-depth" type="number" min="1" max="10" value="4">
+        </div>
+        <div class="button-row align-end">
+          <button type="submit" class="btn btn-primary">Run Trace</button>
+        </div>
+      </form>
+
+      <div id="flow-results" class="card">
+        <p class="muted">Configure a trace above to inspect multi-hop transfers.</p>
+      </div>
+    </section>
+
+    <!-- RELATIONSHIP GRAPH -->
+    <section id="panel-graph" role="tabpanel" aria-labelledby="tab-graph" class="panel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Wallet Relationship Analysis</h2>
+          <p class="panel-desc">Directed ETH transfer graph, inferred path metrics, and adjacency matrix.</p>
+        </div>
+        <div class="button-row">
+          <button type="button" id="btn-refresh-graph" class="btn btn-primary">Refresh Graph</button>
+          <button type="button" id="btn-export-png" class="btn btn-secondary">Export PNG to reports/</button>
+        </div>
+      </div>
+
+      <div id="graph-metrics-grid" class="kpi-grid"></div>
+
+      <div class="split-grid">
+        <div class="card">
+          <h3>Interactive SVG Network Graph</h3>
+          <div id="graph-svg-container" class="svg-stage" role="img" aria-label="Directed wallet relationship graph">
+            <p class="muted">Load graph to render SVG visualization.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Directed Edges &amp; Adjacency Matrix</h3>
+          <div id="graph-edges-container"></div>
+          <div id="graph-matrix-container" class="table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section id="panel-analytics" role="tabpanel" aria-labelledby="tab-analytics" class="panel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Financial Analytics</h2>
+          <p class="panel-desc">Aggregate ETH transfer totals, averages, gas fees, and wallet rankings.</p>
+        </div>
+        <button type="button" id="btn-refresh-analytics" class="btn btn-primary">Refresh Analytics</button>
+      </div>
+
+      <div id="analytics-kpis" class="kpi-grid"></div>
+      <div id="analytics-largest" class="card"></div>
+      <div class="card">
+        <h3>Per-Wallet Volume &amp; Activity</h3>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">Per-wallet financial analytics ranking</caption>
+            <thead>
+              <tr>
+                <th scope="col">Rank</th>
+                <th scope="col">Label</th>
+                <th scope="col">Address</th>
+                <th scope="col">Total Txs</th>
+                <th scope="col">IN (ETH / tx)</th>
+                <th scope="col">OUT (ETH / tx)</th>
+              </tr>
+            </thead>
+            <tbody id="analytics-table-body">
+              <tr><td colspan="6" class="muted">Click Refresh Analytics to compute metrics.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="panel-reports" role="tabpanel" aria-labelledby="tab-reports" class="panel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Investigation Reports</h2>
+          <p class="panel-desc">Generate and preview CSV, JSON, plain-text, and PNG outputs in <code>reports/</code>.</p>
+        </div>
+        <div class="button-row">
+          <button type="button" id="btn-generate-reports" class="btn btn-primary">Generate Investigation Report</button>
+          <button type="button" id="btn-refresh-reports" class="btn btn-secondary">Refresh File List</button>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <h3>Generated Report Files</h3>
+          <div class="table-wrap">
+            <table>
+              <caption class="sr-only">Files available in reports directory</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Filename</th>
+                  <th scope="col">Size</th>
+                  <th scope="col">Modified (UTC)</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reports-table-body">
+                <tr><td colspan="4" class="muted">Loading report files…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Report Preview</h3>
+          <div id="report-preview" class="preview-pane">
+            <p class="muted">Select “Preview” on any report file to inspect its contents safely here.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- IDENTITY REGISTRY -->
+    <section id="panel-identities" role="tabpanel" aria-labelledby="tab-identities" class="panel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Wallet Identity Registry</h2>
+          <p class="panel-desc">Local JSON registry (<code>data/wallet_identities.json</code>) — works offline without Ganache.</p>
+        </div>
+        <button type="button" id="btn-refresh-identities" class="btn btn-secondary">Refresh Records</button>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <h3>Add or Update Identity Record</h3>
+          <form id="identity-form" class="form-stack">
+            <div class="field">
+              <label for="id-address">EVM Wallet Address</label>
+              <input id="id-address" type="text" required placeholder="0x...">
+            </div>
+            <div class="field">
+              <label for="id-org">Organization (optional)</label>
+              <input id="id-org" type="text" placeholder="Example Foundation">
+            </div>
+            <div class="field">
+              <label for="id-project">Project (optional)</label>
+              <input id="id-project" type="text" placeholder="Treasury">
+            </div>
+            <div class="field">
+              <label for="id-label">Label (optional)</label>
+              <input id="id-label" type="text" placeholder="Hot Wallet">
+            </div>
+            <div class="field">
+              <label for="id-status">Verification Status</label>
+              <select id="id-status">
+                <option value="">Keep existing / default (unverified)</option>
+                <option value="unverified">unverified</option>
+                <option value="inferred">inferred</option>
+                <option value="verified">verified (requires HTTP/HTTPS evidence URL)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="id-evidence">Evidence URLs (semicolon-separated)</label>
+              <input id="id-evidence" type="text" placeholder="https://example.org/disclosures">
+            </div>
+            <button type="submit" class="btn btn-primary">Save Record</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Stored Identity Records</h3>
+          <form id="identity-lookup-form" class="inline-search">
+            <label for="id-lookup-addr" class="sr-only">Look up address</label>
+            <input id="id-lookup-addr" type="text" placeholder="Filter by exact 0x address…">
+            <button type="submit" class="btn btn-secondary">Lookup</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <caption class="sr-only">Stored wallet identity records</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Address</th>
+                  <th scope="col">Org / Project / Label</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Evidence URLs</th>
+                </tr>
+              </thead>
+              <tbody id="identities-table-body">
+                <tr><td colspan="4" class="muted">No records loaded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GITHUB & NPM -->
+    <section id="panel-intel" role="tabpanel" aria-labelledby="tab-intel" class="panel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Off-Chain Public Intelligence</h2>
+          <p class="panel-desc">Bounded GitHub REST API &amp; npm Registry lookups (works without Ganache; requires internet).</p>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <h3>GitHub Repository Intelligence</h3>
+          <form id="gh-search-form" class="inline-search">
+            <label for="gh-query" class="sr-only">GitHub repository search query</label>
+            <input id="gh-query" type="text" placeholder="Search repositories (e.g. web3.py)" required>
+            <button type="submit" class="btn btn-primary">Search</button>
+          </form>
+          <form id="gh-repo-form" class="inline-search">
+            <label for="gh-repo-name" class="sr-only">Repository owner slash name</label>
+            <input id="gh-repo-name" type="text" placeholder="Inspect owner/name (e.g. ethereum/web3.py)" required>
+            <button type="submit" class="btn btn-secondary">Inspect</button>
+          </form>
+          <div id="gh-results" class="result-box">
+            <p class="muted">Search public repositories or inspect <code>owner/name</code>.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>npm Package Intelligence</h3>
+          <form id="npm-pkg-form" class="inline-search">
+            <label for="npm-pkg-name" class="sr-only">npm package name</label>
+            <input id="npm-pkg-name" type="text" placeholder="Package name (e.g. ganache or ethers)" required>
+            <button type="submit" class="btn btn-primary">Metadata</button>
+            <button type="button" id="btn-npm-graph" class="btn btn-secondary">Dep Graph (d=2, n=50)</button>
+          </form>
+          <div id="npm-results" class="result-box">
+            <p class="muted">Fetch package metadata or a bounded dependency graph.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECURITY & QUALITY PARAMETERS -->
+    <section id="panel-security" role="tabpanel" aria-labelledby="tab-security" class="panel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Security &amp; Engineering Parameters</h2>
+          <p class="panel-desc">Live posture audit, HTTP hardening, efficiency cache stats, and engineering alignment.</p>
+        </div>
+        <button type="button" id="btn-refresh-security" class="btn btn-primary">Run Audit</button>
+      </div>
+
+      <div id="security-summary-grid" class="kpi-grid"></div>
+
+      <div class="card">
+        <h3>Security Posture Checks</h3>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">Active security posture audit checks</caption>
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Category</th>
+                <th scope="col">Parameter</th>
+                <th scope="col">Configured Value</th>
+                <th scope="col">Status</th>
+                <th scope="col">Details</th>
+              </tr>
+            </thead>
+            <tbody id="security-checks-body">
+              <tr><td colspan="6" class="muted">Click Run Audit to load live posture checks.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Engineering Quality Pillars</h3>
+        <div class="pillars-grid">
+          <article class="pillar-item">
+            <h4>Code Quality</h4>
+            <p>Modular separation across RPC, analytics, graph, storage, security, and UI layers with shared transfer/validation helpers.</p>
+          </article>
+          <article class="pillar-item">
+            <h4>Security</h4>
+            <p>Loopback binding, Host/Origin DNS-rebinding &amp; CSRF checks, strict CSP, sliding-window rate limiting, and atomic path-confined storage.</p>
+          </article>
+          <article class="pillar-item">
+            <h4>Efficiency</h4>
+            <p>Block-hash-validated incremental transaction caching and 2-second account lookup caching avoid redundant Ganache RPC scans.</p>
+          </article>
+          <article class="pillar-item">
+            <h4>Testing</h4>
+            <p>Offline deterministic unittest suite covering storage, identity registry, public APIs, security validators, caching, and Web UI endpoints.</p>
+          </article>
+          <article class="pillar-item">
+            <h4>Accessibility</h4>
+            <p>WCAG 2.1 AA semantics: skip link, ARIA tablist with arrow-key navigation, live announcements, explicit labels, and high-contrast themes.</p>
+          </article>
+          <article class="pillar-item">
+            <h4>Problem Statement Alignment</h4>
+            <p>Built strictly around Transaction Archaeology—transparent provenance tags, ETH fungibility disclaimers, and reproducible reports.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Transaction Archaeology — Local Ganache Explorer. Account indexes (<code>Acct#N</code>) do not verify ownership. Multi-hop chains are inferred.</p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

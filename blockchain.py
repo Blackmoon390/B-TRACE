@@ -3,10 +3,13 @@
 All data in this project is read from the live Ganache node. Nothing is mocked.
 """
 import os
+import time
 from datetime import datetime, timezone
 from decimal import Decimal, getcontext
 
 from web3 import Web3
+
+from security import validate_rpc_url
 
 getcontext().prec = 60
 
@@ -78,21 +81,28 @@ def describe_rpc_error(exc):
 
 # ----------------------------------------------------------------- connection
 class GanacheConnection:
-    def __init__(self, url=GANACHE_URL):
-        self.url = url
+    def __init__(self, url=GANACHE_URL, timeout=15, allow_remote=False):
+        self.url = validate_rpc_url(url, allow_remote=allow_remote)
+        self.timeout = int(timeout)
+        self.allow_remote = bool(allow_remote)
         self.w3 = None
+        self._accounts_cache = None  # (monotonic_ts, [addresses])
+        self._tx_cache = None
 
     def connect(self):
         try:
-            w3 = Web3(Web3.HTTPProvider(self.url, request_kwargs={"timeout": 15}))
+            w3 = Web3(Web3.HTTPProvider(self.url, request_kwargs={"timeout": self.timeout}))
             if not w3.is_connected():
                 self.w3 = None
+                self._accounts_cache = None
                 return False
             w3.eth.block_number  # force one real RPC call
             self.w3 = w3
+            self._accounts_cache = None
             return True
         except Exception:
             self.w3 = None
+            self._accounts_cache = None
             return False
 
     def require(self):
@@ -104,13 +114,21 @@ class GanacheConnection:
             self.w3.eth.block_number
         except Exception as exc:
             self.w3 = None
+            self._accounts_cache = None
             raise GanacheConnectionError(
                 "Lost connection to Ganache at %s (%s)" % (self.url, describe_rpc_error(exc))) from exc
         return self.w3
 
     # ---- accounts / labels
-    def accounts(self):
-        return [Web3.to_checksum_address(a) for a in self.require().eth.accounts]
+    def accounts(self, refresh=False):
+        now = time.monotonic()
+        if not refresh and self._accounts_cache is not None:
+            cached_at, cached_accounts = self._accounts_cache
+            if now - cached_at < 2.0:
+                return list(cached_accounts)
+        accts = [Web3.to_checksum_address(a) for a in self.require().eth.accounts]
+        self._accounts_cache = (now, accts)
+        return list(accts)
 
     def label(self, addr):
         """Local Ganache index label only. It says nothing about who owns the wallet."""
